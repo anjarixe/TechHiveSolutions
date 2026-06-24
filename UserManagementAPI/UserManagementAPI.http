@@ -1,0 +1,98 @@
+@UserManagementAPI_HostAddress = http://localhost:5225
+@token = dev-api-token
+@invalidToken = invalid-token
+
+### 1) Unauthorized request should return 401
+GET {{UserManagementAPI_HostAddress}}/users
+Accept: application/json
+
+###
+
+### 2) Invalid token should return 401
+GET {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{invalidToken}}
+Accept: application/json
+
+###
+
+### 3) Invalid paging should return 400
+GET {{UserManagementAPI_HostAddress}}/users?page=0&pageSize=500
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### 4) Create user with invalid payload should return 400
+POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": " ",
+  "email": "not-an-email"
+}
+
+###
+
+### 5) Create user should return 201
+POST {{UserManagementAPI_HostAddress}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Alice Smith",
+  "email": "alice@example.com"
+}
+
+###
+
+### 6) Get paged users should return 200
+GET {{UserManagementAPI_HostAddress}}/users?page=1&pageSize=10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### 7) Get user by ID should return 200
+GET {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### 8) Update user with invalid email should return 400
+PUT {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Alice Smith",
+  "email": "bad-email"
+}
+
+###
+
+### 9) Update user should return 200
+PUT {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice.johnson@example.com"
+}
+
+###
+
+### 10) Delete user should return 204
+DELETE {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{token}}
+
+###
+
+### 11) Get deleted user should return 404
+GET {{UserManagementAPI_HostAddress}}/users/1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
